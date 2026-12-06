@@ -248,8 +248,7 @@ function run(toks, fin, again) {
 function onText(text, fin) {
   if (!text || !D) return;
   const toks = tokens(text);
-  if (fin) heard.innerHTML = 'سُمِع: <b>' + esc(text.trim()) + '</b>';
-  else { lastToks = toks; heard.innerHTML = 'يسمع: <b>' + esc(text.trim()) + '</b>'; }
+  if (!fin) lastToks = toks;
   run(toks, fin);
 }
 function commit() { p0 = ptr; touched = []; tokOffset = lastToks.length; }
@@ -410,7 +409,7 @@ function failed(code) {
   if (!NATIVE && code === 'unavailable' && li < langs.length - 1) { li++; msg('لم تتوفر العربية بهذا الإعداد. اضغط الميكروفون مرة أخرى لنجرّب إعداداً آخر.'); }
   else if (code && code !== 'stopped') msg(ERR[code] || ERR.upstream_error);
 }
-function ended(reason) { commit(); tokOffset = 0; lastToks = []; if (reason && reason !== 'stopped' && reason !== 'viewer_stopped') failed(reason); }
+function ended(reason) { commit(); tokOffset = 0; lastToks = []; if (reason && reason !== 'stopped' && reason !== 'viewer_stopped') failed(reason); else msg('توقف الاستماع. اضغط الميكروفون للمتابعة.'); }
 if (NATIVE) {
   window.__speech = {
     partial: t => onText(t, false),
