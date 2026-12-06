@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open mushaf in gold, centred in the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFCFAE66"
+        android:pathData="M53,41 C46,35.5 38,34.5 32,35.5 L32,71 C38,70 46,71 53,76 Z" />
+    <path
+        android:fillColor="#FFE8C56F"
+        android:pathData="M55,41 C62,35.5 70,34.5 76,35.5 L76,71 C70,70 62,71 55,76 Z" />
+    <path
+        android:fillColor="#FFCFAE66"
+        android:pathData="M29,39 L31,39 L31,73.5 C38,72.5 46,73.5 54,78.5 C62,73.5 70,72.5 77,73.5 L77,39 L79,39 L79,76 C71,75 62,76 54,81 C46,76 37,75 29,76 Z" />
+</vector>

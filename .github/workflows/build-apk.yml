@@ -1,0 +1,51 @@
+name: build-apk
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrange files (when they were uploaded flat, from a phone)
+        run: |
+          set -e
+          m() { if [ -f "$1" ]; then mkdir -p "$(dirname "$2")"; mv "$1" "$2"; fi; }
+          A=app/src/main
+          m MainActivity.java $A/java/com/warsh/murajaa/MainActivity.java
+          m index.html $A/assets/index.html
+          m warsh-data.json $A/assets/warsh-data.json
+          m warsh.ttf $A/assets/warsh.ttf
+          m AndroidManifest.xml $A/AndroidManifest.xml
+          m app.gradle.kts app/build.gradle.kts
+          m murajaa.keystore app/murajaa.keystore
+          m strings.xml $A/res/values/strings.xml
+          m colors.xml $A/res/values/colors.xml
+          m themes.xml $A/res/values/themes.xml
+          m themes-night.xml $A/res/values-night/themes.xml
+          m ic_fg.xml $A/res/drawable/ic_fg.xml
+          m ic_launcher.xml $A/res/mipmap-anydpi-v26/ic_launcher.xml
+          find app -type f | sort
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Build the APK
+        run: gradle assembleRelease --stacktrace
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk Murajaa-Warsh.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Murajaa-Warsh-apk
+          path: Murajaa-Warsh.apk
+      - name: Publish it under Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: مراجعة ورش ${{ github.run_number }}
+          files: Murajaa-Warsh.apk
