@@ -5,12 +5,15 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.view.View;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -53,7 +56,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        web.setBackgroundColor(0xFFFFFFFF);
         setContentView(web);
+        applyBars(false);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -120,6 +125,46 @@ public class MainActivity extends Activity {
         public void stopListening() {
             ui.post(() -> stopAll("stopped"));
         }
+
+        @JavascriptInterface
+        public void setDark(boolean dark) {
+            ui.post(() -> applyBars(dark));
+        }
+    }
+
+    /** Status and navigation bars follow the page: white with dark icons, or black with light icons. */
+    @SuppressWarnings("deprecation")
+    private void applyBars(boolean dark) {
+        int color = dark ? 0xFF0D0D0D : 0xFFFFFFFF;
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        if (web != null) web.setBackgroundColor(color);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController ic = getWindow().getInsetsController();
+            if (ic != null) {
+                int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                ic.setSystemBarsAppearance(dark ? 0 : light, light);
+            }
+        } else {
+            View d = getWindow().getDecorView();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int flags = d.getSystemUiVisibility();
+            d.setSystemUiVisibility(dark ? (flags & ~light) : (flags | light));
+        }
+    }
+
+    /** Back closes the settings drawer first; otherwise it leaves the app. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
+        web.evaluateJavascript("(window.__back && window.__back()) ? 'y' : 'n'", v -> {
+            if (!"\"y\"".equals(v)) finish();
+        });
     }
 
     private void requestStart() {

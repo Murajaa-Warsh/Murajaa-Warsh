@@ -1,147 +1,157 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-mode="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>مراجعة الحفظ برواية ورش</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quiet, devotional, exact: a tool for a hafiz, nothing that competes with the text
-   IDEA: the printed Madinah Warsh mushaf page, whose words fill in as they are recited
-   PICTURE: the page itself, 15 lines in a fine gold double frame, words appearing in place
-   COLOUR and TYPE: deep mushaf green band, paper page, gold rules; KFGQPC Warsh for the text, Amiri for headings, IBM Plex Sans Arabic for controls
-   LAYOUT: header strip, the page, a heard-text line, a sticky control bar; one column at every width */
+/* VOICE: quiet and exact, a tool a hafiz uses for an hour at a time
+   IDEA: the printed mushaf page, white paper and black ink, filling the whole screen
+   PICTURE: the page itself; words appear in place as they are recited
+   COLOUR and TYPE: white and black (night: black and light grey); KFGQPC Warsh with Mashriqi dots
+   LAYOUT: thin header (surah, page, hizb), the page, three small controls at the bottom, settings in a side drawer */
 @font-face{font-family:Warsh;src:url(warsh.ttf) format("truetype");font-display:block}
-:root{color-scheme:light dark;--band:light-dark(#0f3d30,#0a1c16);--paper:light-dark(#fffdf7,#17201c);--ink:light-dark(#1c1a17,#ece9df);--muted:light-dark(#8a958f,#71847b);--gold:light-dark(#a8812f,#cfae66);--miss:light-dark(#c2410c,#fb923c);--hint:light-dark(#1d4ed8,#93c5fd);--rule:light-dark(#d9cfb4,#34463d);--on:#f3efe2}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--band);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+:root{--bg:#fff;--ink:#000;--soft:#6b6b6b;--rule:#cfcfcf;--hid:#c4c4c4;--miss:#c2410c;--hint:#1d4ed8;--panel:#fff;--chip:#f1f1f1}
+:root[data-mode=dark]{--bg:#0d0d0d;--ink:#ececec;--soft:#9a9a9a;--rule:#3a3a3a;--hid:#4a4a4a;--miss:#fb923c;--hint:#93c5fd;--panel:#181818;--chip:#262626}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;color-scheme:light}
+:root[data-mode=dark] body{color-scheme:dark}
 button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #f6d98b;outline-offset:2px}
-.meta{font-size:13px;opacity:.85}
+:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{display:flex;align-items:center;gap:8px 10px;padding:10px max(3vw,12px);color:var(--on);flex-wrap:wrap;max-width:784px;margin:0 auto}
-.top h1{font:700 21px/1.2 Amiri,serif;margin:0;flex:1 1 12em}
-.top h1 small{font:400 12px "IBM Plex Sans Arabic",sans-serif;opacity:.7;margin-inline-start:6px}
-.top select,.top input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:44px;padding:0 10px;color:var(--on);font-size:16px}
-.top select{max-width:11em}.top select option{color:#111;background:#fff}
-.top input{width:4.6em;text-align:center}
+.top{position:fixed;top:0;left:0;right:0;height:40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--rule);z-index:5;font-size:14px}
+.top .r{display:flex;align-items:center;gap:4px;justify-self:start}
+.top .l{justify-self:end;color:var(--soft);padding-inline-end:6px}
+.top .c{color:var(--soft);font-variant-numeric:tabular-nums}
+.icon{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:var(--ink)}
+.icon svg{width:22px;height:22px}
+#sname{font-weight:600}
 </style>
 <header class="top">
-  <h1>مراجعة الحفظ — رواية ورش<small>نسخة تجريبية</small></h1>
-  <select id="sura" aria-label="السورة"></select>
-  <label class="meta">صفحة <input id="pg" type="number" min="1" max="604" inputmode="numeric" aria-label="رقم الصفحة"></label>
-  <span class="meta" id="juz"></span>
+  <div class="r"><button class="icon" id="menu" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="sname"></span></div>
+  <div class="c" id="pno"></div>
+  <div class="l" id="hizb"></div>
 </header>
 
 <style>
-.stage{padding:2px max(2vw,8px) 0}
-.scroller{overflow-x:auto;max-width:784px;margin:0 auto}
-.sheet{margin:0 auto;background:var(--paper);border-radius:6px;padding:12px 10px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-.frame{border:1px solid var(--gold);outline:3px double var(--gold);outline-offset:3px;padding:6px 8px;font-size:22px}
-.ln{display:flex;justify-content:space-between;align-items:baseline;column-gap:.2em;font-family:Warsh;line-height:1.95;white-space:nowrap}
+.page{position:fixed;top:40px;bottom:58px;left:0;right:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.frame{margin:0 auto;padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.ln{display:flex;justify-content:space-between;align-items:center;column-gap:.2em;font-family:Warsh;white-space:nowrap}
 .ln.c{justify-content:center;column-gap:.32em}
 .measure .ln{width:max-content;justify-content:flex-start}
-.head{display:block;text-align:center;font:700 .78em/2.5 Amiri,serif;color:var(--gold);border:1px solid var(--gold);border-radius:999px;margin:.12em 8%}
-.w{cursor:pointer;border-radius:4px;transition:color .3s}
+.head{display:flex;align-items:center;justify-content:center;font-family:Warsh;color:var(--ink)}
+.head span{border:1px solid var(--rule);border-radius:999px;padding:0 1.6em;font-size:.8em;line-height:1.5}
+.w{cursor:pointer;border-radius:4px;transition:color .25s}
 .w.h{color:transparent}
-.sheet.all .w.h{color:var(--muted)}
+.all .w.h{color:var(--hid)}
 .w.m{color:var(--miss)}.w.t{color:var(--hint)}
-.w.nx{box-shadow:inset 0 -.09em 0 var(--rule)}
-.am{color:var(--gold);transition:opacity .3s}
+.w.nx{box-shadow:inset 0 -.08em 0 var(--rule)}
+.am{position:relative;display:inline-block;transition:opacity .25s}
+.am b{position:absolute;left:0;right:0;top:50%;transform:translateY(-40%);text-align:center;font:700 .3em/1 system-ui,sans-serif;direction:ltr}
+.am b.s{font-size:.24em}
 .nonum .am:not(.done){opacity:0}
-.w.fl{color:var(--hint)!important;background:light-dark(#dbeafe,#1e3a5f)}
-.load{font:15px "IBM Plex Sans Arabic",sans-serif;color:var(--muted);text-align:center;padding:48px 0;margin:0}
+.w.fl{color:var(--hint)!important;background:rgba(147,197,253,.25)}
+.load{color:var(--soft);text-align:center;font-size:15px}
 </style>
-<main class="stage">
-  <div class="scroller" id="scroller"><div class="sheet" id="sheet"><div class="frame" id="frame"><p class="load" id="load">جارٍ تحميل المصحف…</p></div></div></div>
-</main>
+<main class="page" id="page"><div class="frame" id="frame"><p class="load" id="load">جارٍ تحميل المصحف…</p></div></main>
 
 <style>
-.heard{max-width:784px;margin:10px auto 0;padding:0 max(3vw,12px);color:var(--on);font-size:14px;min-height:1.6em}
-.heard b{font-weight:600;color:#f6d98b}
-#note{margin-top:2px;min-height:0;color:#f6d98b;font-size:13px}
-.pane{max-width:760px;margin:0 auto 12px;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px}
-.pane[hidden]{display:none}
-.srow{display:flex;gap:8px}
-.srow input{flex:1;min-height:44px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:transparent;font-size:16px}
-.srow button{min-height:44px;border-radius:10px;border:0;background:var(--band);color:var(--on);padding:0 16px}
-#res{list-style:none;margin:8px 0 0;padding:0;max-height:46vh;overflow:auto}
-#res button{display:block;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--rule);padding:10px 4px;cursor:pointer}
-#res .ref{font-size:13px;color:var(--muted)}
+.bot{position:fixed;bottom:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px calc(env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--rule);z-index:5}
+.tri{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink);border-radius:10px}
+.tri svg{width:16px;height:16px}
+.tri:disabled{opacity:.25}
+.mic{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer}
+.mic svg{width:24px;height:24px}
+.mic.on{background:#b91c1c;color:#fff;animation:pulse 1.5s infinite}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(185,28,28,.5)}to{box-shadow:0 0 0 14px rgba(185,28,28,0)}}
+.toast{position:fixed;bottom:66px;left:50%;transform:translateX(-50%);max-width:88vw;background:var(--ink);color:var(--bg);font-size:14px;padding:7px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:6;text-align:center}
+.toast.show{opacity:.92}
+</style>
+<nav class="bot" aria-label="التنقل">
+  <button class="tri" id="prev" aria-label="الصفحة السابقة"><svg viewBox="0 0 16 16"><path d="M4 2l9 6-9 6z" fill="currentColor"/></svg></button>
+  <button class="mic" id="mic" aria-label="ابدأ الاستماع" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="tri" id="next" aria-label="الصفحة التالية"><svg viewBox="0 0 16 16"><path d="M12 2L3 8l9 6z" fill="currentColor"/></svg></button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(330px,88vw);background:var(--panel);color:var(--ink);z-index:10;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+.open .shade{opacity:1;pointer-events:auto}.open .drawer{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 12px;border-bottom:1px solid var(--rule)}
+.dh h2{font-size:18px;margin:0 8px}
+.db{overflow:auto;padding:6px 14px 24px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-bottom:1px solid var(--rule)}
+.sw{appearance:none;width:46px;height:28px;border-radius:999px;background:var(--rule);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw:checked{background:var(--ink)}.sw:checked::after{transform:translateX(-18px)}
+.size{display:flex;align-items:center;gap:8px}
+.size button{width:36px;height:36px;border-radius:10px;border:1px solid var(--rule);background:var(--chip);cursor:pointer}
+.size output{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--rule);background:var(--chip);cursor:pointer;margin:10px 0 0}
+.lab{font-size:13px;color:var(--soft);margin:16px 0 6px}
+.go{display:flex;gap:8px}
+.go select,.go input,.srow input{min-height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+.go select{flex:1}.go input{width:5.5em;text-align:center}
+.srow{display:flex;gap:8px}.srow input{flex:1}
+.srow button,.go button{min-height:44px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);padding:0 14px;cursor:pointer}
+#res{list-style:none;margin:8px 0 0;padding:0}
+#res button{display:block;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--rule);padding:8px 2px;cursor:pointer}
+#res .ref{font-size:12px;color:var(--soft)}
 #res .ay{font:20px/1.9 Warsh;display:block}
 #res .hit{color:var(--hint)}
-details.pane summary{cursor:pointer;min-height:32px}
-.help{font-size:13px;color:var(--muted);margin:8px 0 0}
+.note{font-size:12px;color:var(--soft);margin-top:18px;line-height:1.6}
+.note i{font-style:normal;color:var(--miss)}.note u{text-decoration:none;color:var(--hint)}
 </style>
-<p class="heard" id="heard" aria-live="polite">اضغط الميكروفون وابدأ التلاوة من أي موضع، وسيجد التطبيق مكانك.</p>
-<p class="heard" id="note"></p>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="الإعدادات" aria-hidden="true">
+  <div class="dh"><h2>الإعدادات</h2><button class="icon" id="close" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db">
+    <label class="row">الوضع الليلي <input type="checkbox" class="sw" id="dark"></label>
+    <div class="row">حجم الخط <span class="size"><button id="fminus" aria-label="تصغير">−</button><output id="fval">100%</output><button id="fplus" aria-label="تكبير">+</button></span></div>
+    <label class="row">إظهار أرقام الآيات <input type="checkbox" class="sw" id="nums" checked></label>
+    <label class="row">إظهار النص المخفي <input type="checkbox" class="sw" id="all"></label>
+    <button class="btn" id="reset">إخفاء كلمات هذه الصفحة من جديد</button>
 
-<style>
-.bar{position:sticky;bottom:0;margin-top:12px;background:var(--band);padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);z-index:5;color:var(--on)}
-.row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;max-width:760px;margin:0 auto}
-.nav{min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--on);padding:0 16px}
-.mic{width:66px;height:66px;border-radius:50%;border:0;background:var(--gold);color:#1a1405;display:grid;place-items:center;cursor:pointer}
-.mic svg{width:30px;height:30px}
-.mic.on{background:#e8c56f;animation:pulse 1.5s infinite}
-@keyframes pulse{from{box-shadow:0 0 0 0 rgba(232,197,111,.65)}to{box-shadow:0 0 0 18px rgba(232,197,111,0)}}
-.tools{padding:12px max(3vw,12px) 20px;color:var(--on)}
-.chip{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--on);padding:0 14px;font-size:14px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--on);color:#0f3d30}
-.foot{max-width:760px;margin:8px auto 0;font-size:12px;opacity:.75;text-align:center}
-.foot i{font-style:normal;color:var(--miss)}.foot u{text-decoration:none;color:var(--hint)}
-</style>
-<nav class="bar" aria-label="التحكم">
-  <div class="row">
-    <button class="nav" id="prev" aria-label="الصفحة السابقة">→ السابقة</button>
-    <button class="mic" id="mic" aria-label="ابدأ الاستماع" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <button class="nav" id="next" aria-label="الصفحة التالية">التالية ←</button>
+    <p class="lab">الانتقال</p>
+    <div class="go"><select id="sura" aria-label="السورة"></select></div>
+    <div class="go" style="margin-top:8px"><input id="pg" type="number" min="1" max="604" inputmode="numeric" aria-label="رقم الصفحة" placeholder="صفحة"><button id="gopg">اذهب</button></div>
+
+    <p class="lab">البحث</p>
+    <form class="srow" id="sf"><input id="q" type="search" placeholder="كلمات من الآية…" aria-label="بحث"><button>بحث</button></form>
+    <p class="note" id="sinfo" style="margin-top:6px"></p>
+    <ol id="res"></ol>
+
+    <p class="note">اضغط الكلمة المنتظرة (تحتها خط خفيف) لتظهر كتلميح، أو أي كلمة لتبدأ منها. <i>البرتقالي</i>: كلمة لم تُسمع أو تُجووزت. <u>الأزرق</u>: تلميح طلبته.<br>النص والخط: مجمع الملك فهد لطباعة المصحف الشريف (رواية ورش، الإصدار 3.0)، مع نقط مشرقية للقاف والفاء والنون.</p>
   </div>
-</nav>
-<section class="tools">
-  <div class="row chips">
-    <button class="chip" id="nums" aria-pressed="true">أرقام الآيات</button>
-    <button class="chip" id="all" aria-pressed="false">إظهار النص</button>
-    <button class="chip" id="zin" aria-label="تكبير">تكبير +</button>
-    <button class="chip" id="zout" aria-label="تصغير">تصغير −</button>
-    <button class="chip" id="find" aria-pressed="false">بحث</button>
-    <button class="chip" id="reset">إعادة الصفحة</button>
-  </div>
-  <p class="foot">اضغط الكلمة المنتظرة (تحتها خط خفيف) لتلميح، أو أي كلمة لتبدأ منها. <i>البرتقالي</i>: كلمة لم تُسمع أو تُجووزت. <u>الأزرق</u>: تلميح طلبته.<br>النص وخط ورش من مجمع الملك فهد لطباعة المصحف الشريف (الإصدار 3.0)، عبر بيانات quran-ws/quran-text.</p>
-</section>
-<section class="pane" id="pane" hidden>
-  <form class="srow" id="sf"><input id="q" type="search" placeholder="ابحث بكلمات من الآية…" aria-label="بحث"><button>بحث</button></form>
-  <p class="help" id="sinfo"></p>
-  <ol id="res"></ol>
-</section>
-<details class="pane" id="typeBox">
-  <summary>تجربة بالكتابة بدل الصوت</summary>
-  <form class="srow" id="tf"><input id="typ" autocomplete="off" placeholder="اكتب الكلمات كما تتلوها…" aria-label="كتابة التلاوة"><button>أدخل</button></form>
-  <p class="help">مفيدة لتجربة طريقة المتابعة حين لا يتوفر الميكروفون.</p>
-</details>
+</aside>
 
 <script>
 {
 const $ = id => document.getElementById(id);
-const AR = '٠١٢٣٤٥٦٧٨٩';
-const num = n => String(n).replace(/\d/g, d => AR[d]);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
   get(k, d) { try { const v = localStorage.getItem('warsh.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('warsh.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-let D = null, N = 0, st = null, P = 0, ptr = 0, z = store.get('z', 1);
+const NATIVE = !!(window.Android && typeof window.Android.startListening === 'function');
+let D = null, N = 0, st = null, P = 0, ptr = 0, scale = store.get('scale', 1);
 let p0 = 0, touched = [], tokOffset = 0, lastToks = [], turnT = 0, ayEnd = null, sStart = null;
-const frame = $('frame'), sheet = $('sheet'), heard = $('heard');
-const msg = t => { heard.textContent = t; };
+const frame = $('frame'), page = $('page');
+let toastT = 0;
+function msg(t, keep) {
+  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.classList.remove('show'), 3500);
+}
+const hideMsg = () => $('toast').classList.remove('show');
 
-// --- folding: Warsh spelling and speech text reduced to bare letters ---
+// --- folding: Warsh spelling and recognized speech reduced to bare letters ---
 const DROP = /[\p{Mn}\p{Me}\p{Lm}\p{Sk}\p{So}\p{Cf}]/gu;
 const MAP = new Map([['ٱ','ا'],['أ','ا'],['إ','ا'],['آ','ا'],['ى','ي'],['ئ','ي'],['ے','ي'],['ۑ','ي'],['ࢆ','ي'],['ؤ','و'],['ة','ه'],['ࢇ','']]);
 for (let c = 0x870; c <= 0x882; c++) MAP.set(String.fromCharCode(c), 'ا');
@@ -188,7 +198,14 @@ function tokens(text) {
   for (let k = t.length - ISTI.length; k >= 0; k--) if (seqAt(t, k, ISTI)) t.splice(k, ISTI.length);
   return t;
 }
-// Where in the mushaf is the reciter? 3 of 4 consecutive words must agree; the current page wins, then the nearest place.
+function bs(a, x) { let lo = 0, hi = a.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= x) lo = m; else hi = m - 1; } return lo; }
+const pageEnd = p => p < D.page.length - 1 ? D.page[p + 1] : N;
+function where(i) {
+  const k = bs(D.ayah, i), s = bs(D.surah, i);
+  return { s, ay: i < D.ayah[0] ? 0 : k - D.s[s][3] + 1, k, p: bs(D.page, i) };
+}
+
+// --- where in the mushaf is the reciter: 3 of 4 consecutive words agree; the current page wins ---
 function locate(toks, from) {
   let k = from;
   while (seqAt(toks, k, BASM)) k += BASM.length;
@@ -200,7 +217,7 @@ function locate(toks, from) {
     if (!ok(q[0], i) && !ok(q[1], i + 1)) continue;
     let sc = 0;
     for (let j = 0; j < K; j++) if (ok(q[j], i + j)) sc++;
-    if (sc < (K === 4 ? 3 : 3)) continue;
+    if (sc < 3) continue;
     const d = (i >= a && i < b ? 0 : 1e6) + Math.abs(i - ptr);
     if (d < bd) { bd = d; best = i; }
   }
@@ -213,7 +230,7 @@ function jump(pos) {
   if (pg !== P) show(pg);
   ptr = p0 = pos;
   const r = where(pos);
-  $('note').textContent = 'وجدتُ موضع تلاوتك: سورة ' + D.s[r.s][0] + (r.ay ? '، الآية ' + num(r.ay) : '');
+  msg('وجدتُ موضع تلاوتك: سورة ' + D.s[r.s][0] + (r.ay ? '، الآية ' + r.ay : ''));
 }
 
 // --- following the recitation ---
@@ -254,8 +271,8 @@ function onText(text, fin) {
 function commit() { p0 = ptr; touched = []; tokOffset = lastToks.length; }
 
 // --- the page ---
-function bs(a, x) { let lo = 0, hi = a.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= x) lo = m; else hi = m - 1; } return lo; }
-const pageEnd = p => p < D.page.length - 1 ? D.page[p + 1] : N;
+const numHtml = n => '<span class="am" data-e="§">۝<b' + (n > 99 ? ' class="s"' : '') + '>' + n + '</b></span>';
+function cls(i) { const v = st[i]; return 'w' + (v === 0 ? ' h' : v === 2 ? ' m' : v === 3 ? ' t' : '') + (i === ptr ? ' nx' : ''); }
 function show(p) {
   P = Math.max(0, Math.min(D.page.length - 1, p));
   const a = D.page[P], b = pageEnd(P);
@@ -265,40 +282,49 @@ function show(p) {
     const s = D.line[li], e = Math.min(li + 1 < D.line.length ? D.line[li + 1] : N, b);
     const k = sStart.get(s);
     if (k !== undefined) {
-      h += '<div class="head">سورة ' + esc(D.s[k][0]) + '</div>';
+      h += '<div class="head ln-h"><span>سورة ' + esc(D.s[k][0]) + '</span></div>';
       if (k > 0 && D.s[k][1]) h += '<div class="ln c">' + [0, 1, 2, 3].map(j => '<span>' + esc(D.w[j]) + '</span>').join('') + '</div>';
     }
     h += '<div class="ln">';
     for (let i = s; i < e; i++) {
       h += '<span class="' + cls(i) + '" data-i="' + i + '">' + esc(D.w[i]) + '</span>';
       const n = ayEnd.get(i);
-      if (n) h += '<span class="am' + (st[i] ? ' done' : '') + '" data-e="' + i + '">۝' + num(n) + '</span>';
+      if (n) h += numHtml(n).replace('§', i).replace('class="am"', 'class="am' + (st[i] ? ' done' : '') + '"');
     }
     h += '</div>';
   }
   frame.innerHTML = h;
   fit(); paint();
   const sk = bs(D.surah, a);
-  $('sura').value = sk; $('pg').value = P + 1;
-  $('juz').textContent = 'الجزء ' + num(bs(D.juz, a) + 1);
+  $('sname').textContent = 'سورة ' + D.s[sk][0];
+  $('pno').textContent = P + 1;
+  $('hizb').textContent = 'حزب ' + (bs(D.hizb, a) + 1);
+  $('sura').value = sk; $('pg').value = '';
+  $('prev').disabled = P === 0; $('next').disabled = P === D.page.length - 1;
+  page.scrollTo(page.scrollWidth, 0);
   store.set('page', P);
 }
 function fit() {
-  sheet.style.width = z > 1 ? Math.round($('scroller').clientWidth * z) + 'px' : '';
-  frame.style.fontSize = '40px';
-  frame.classList.add('measure');
   const L = [...frame.querySelectorAll('.ln')];
+  const H = [...frame.querySelectorAll('.head')];
+  frame.style.width = ''; frame.style.fontSize = '40px';
+  frame.classList.add('measure');
   const ws = L.map(l => l.getBoundingClientRect().width);
   frame.classList.remove('measure');
-  const cs = getComputedStyle(frame);
-  const avail = frame.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const mx = Math.max(1, ...ws);
-  frame.style.fontSize = Math.max(11, Math.min(64, 40 * avail / mx * 0.97)) + 'px';
+  const availW = page.clientWidth - 20, availH = page.clientHeight - 8;
+  const rows = L.length + H.length;
+  let fs = 40 * availW / mx * 0.97;
+  const perRow = availH / Math.max(rows, 15);
+  if (fs * 1.55 > perRow) fs = perRow / 1.55;          // short screens: the whole page still fits
+  fs *= scale;
+  const lh = Math.max(fs * 1.55, scale <= 1 ? availH / Math.max(rows, 15) : 0);
+  frame.style.fontSize = fs + 'px';
+  frame.style.width = Math.ceil(mx * fs / 40 / 0.97 + 20) + 'px';
+  for (const el of [...L, ...H]) { el.style.height = lh + 'px'; }
   L.forEach((l, k) => { if (P < 2 || ws[k] < mx * 0.7) l.classList.add('c'); });
-  let f = parseFloat(frame.style.fontSize);
-  for (let n = 0; n < 8 && f > 11 && L.some(l => l.scrollWidth > l.clientWidth + 1); n++) frame.style.fontSize = (f *= 0.96) + 'px';
+  for (let n = 0; n < 8 && L.some(l => l.scrollWidth > l.clientWidth + 1); n++) frame.style.fontSize = (fs *= 0.96) + 'px';
 }
-function cls(i) { const v = st[i]; return 'w' + (v === 0 ? ' h' : v === 2 ? ' m' : v === 3 ? ' t' : '') + (i === ptr ? ' nx' : ''); }
 function paint() {
   for (const el of frame.querySelectorAll('.w')) { const c = cls(+el.dataset.i); if (el.className !== c) el.className = c; }
   for (const el of frame.querySelectorAll('.am')) el.classList.toggle('done', st[+el.dataset.e] !== 0);
@@ -318,35 +344,51 @@ frame.addEventListener('click', e => {
   commit(); paint(); maybeTurn();
 });
 
-// --- controls ---
-const pressed = (el, v) => el.setAttribute('aria-pressed', String(v));
-let showNums = store.get('nums', true);
-function applyNums() { sheet.classList.toggle('nonum', !showNums); pressed($('nums'), showNums); }
-$('nums').onclick = () => { showNums = !showNums; store.set('nums', showNums); applyNums(); };
-$('all').onclick = () => { const v = !sheet.classList.contains('all'); sheet.classList.toggle('all', v); pressed($('all'), v); };
-$('zin').onclick = () => { z = Math.min(2.2, +(z + 0.2).toFixed(2)); store.set('z', z); if (D) { fit(); } };
-$('zout').onclick = () => { z = Math.max(1, +(z - 0.2).toFixed(2)); store.set('z', z); if (D) { fit(); } };
-$('prev').onclick = () => D && show(P - 1);
-$('next').onclick = () => D && show(P + 1);
-$('reset').onclick = () => { if (!D) return; for (let j = D.page[P]; j < pageEnd(P); j++) st[j] = 0; ptr = D.page[P]; commit(); paint(); msg('أُخفيت كلمات الصفحة. ابدأ التلاوة من أولها.'); };
-$('sura').onchange = e => show(bs(D.page, D.surah[+e.target.value]));
-$('pg').onchange = e => { const v = parseInt(e.target.value, 10); if (v >= 1) show(v - 1); };
-$('find').onclick = () => { const p = $('pane'); p.hidden = !p.hidden; pressed($('find'), !p.hidden); if (!p.hidden) $('q').focus(); };
+// --- settings drawer ---
+function drawer(open) {
+  document.body.classList.toggle('open', open);
+  $('drawer').setAttribute('aria-hidden', String(!open));
+}
+window.__back = () => { if (document.body.classList.contains('open')) { drawer(false); return true; } return false; };
+$('menu').onclick = () => drawer(true);
+$('close').onclick = () => drawer(false);
+$('shade').onclick = () => drawer(false);
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') drawer(false);
   if (!D || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'ArrowLeft') show(P + 1);
   if (e.key === 'ArrowRight') show(P - 1);
 });
-window.addEventListener('resize', () => { if (D) { fit(); } });
-$('tf').addEventListener('submit', e => { e.preventDefault(); onText($('typ').value, true); $('typ').value = ''; });
-$('typ').addEventListener('input', e => onText(e.target.value, false));
+function setDark(v) {
+  document.documentElement.dataset.mode = v ? 'dark' : 'light';
+  $('dark').checked = v; store.set('dark', v);
+  try { if (window.Android && window.Android.setDark) window.Android.setDark(v); } catch (e) {}
+}
+$('dark').onchange = e => setDark(e.target.checked);
+function setScale(v) {
+  scale = Math.round(Math.min(2, Math.max(0.7, v)) * 10) / 10;
+  $('fval').textContent = Math.round(scale * 100) + '%';
+  store.set('scale', scale);
+  if (D) { fit(); page.scrollTo(page.scrollWidth, 0); }
+}
+$('fplus').onclick = () => setScale(scale + 0.1);
+$('fminus').onclick = () => setScale(scale - 0.1);
+function setNums(v) { frame.classList.toggle('nonum', !v); $('nums').checked = v; store.set('nums', v); }
+$('nums').onchange = e => setNums(e.target.checked);
+$('all').onchange = e => frame.classList.toggle('all', e.target.checked);
+$('reset').onclick = () => {
+  if (!D) return;
+  for (let j = D.page[P]; j < pageEnd(P); j++) st[j] = 0;
+  ptr = D.page[P]; commit(); paint(); drawer(false);
+  msg('أُخفيت كلمات الصفحة. ابدأ التلاوة من أولها.');
+};
+$('sura').onchange = e => { show(bs(D.page, D.surah[+e.target.value])); drawer(false); };
+$('gopg').onclick = () => { const v = parseInt($('pg').value, 10); if (v >= 1 && v <= 604) { show(v - 1); drawer(false); } };
+$('prev').onclick = () => D && show(P - 1);
+$('next').onclick = () => D && show(P + 1);
+window.addEventListener('resize', () => { if (D) fit(); });
 
 // --- search ---
-function where(i) {
-  const k = bs(D.ayah, i), s = bs(D.surah, i);
-  const ay = i < D.ayah[0] ? 0 : k - D.s[s][3] + 1;
-  return { s, ay, k, p: bs(D.page, i) };
-}
 $('sf').addEventListener('submit', e => {
   e.preventDefault();
   const q = tokens($('q').value), out = $('res'), info = $('sinfo');
@@ -369,12 +411,12 @@ $('sf').addEventListener('submit', e => {
     };
     let hits = scan(x => x), approx = false;
     if (!hits.length) { hits = scan(loose); approx = hits.length > 0; }
-    info.textContent = hits.length ? (hits.length >= 60 ? 'أول ٦٠ نتيجة' : num(hits.length) + ' نتيجة') + (approx ? ' تقريبية (بتجاهل الألف والهمزة)' : '') : 'لا نتائج. جرّب كلمات أقل.';
+    info.textContent = hits.length ? (hits.length >= 60 ? 'أول 60 نتيجة' : hits.length + ' نتيجة') + (approx ? ' تقريبية' : '') : 'لا نتائج. جرّب كلمات أقل.';
     out.innerHTML = hits.map(i => {
       const r = where(i), a = r.ay ? D.ayah[r.k] : 0, e = r.ay ? (r.k + 1 < D.ayah.length ? D.ayah[r.k + 1] : N) : 4;
       let t = '';
       for (let j = a; j < e; j++) t += '<span' + (j >= i && j < i + q.length ? ' class="hit"' : '') + '>' + esc(D.w[j]) + '</span> ';
-      return '<li><button data-i="' + i + '" data-n="' + q.length + '"><span class="ref">سورة ' + esc(D.s[r.s][0]) + ' — ' + (r.ay ? 'الآية ' + num(r.ay) : 'البسملة') + ' · صفحة ' + num(r.p + 1) + '</span><span class="ay">' + t + '</span></button></li>';
+      return '<li><button data-i="' + i + '" data-n="' + q.length + '"><span class="ref">سورة ' + esc(D.s[r.s][0]) + ' — ' + (r.ay ? 'الآية ' + r.ay : 'البسملة') + ' · صفحة ' + (r.p + 1) + '</span><span class="ay">' + t + '</span></button></li>';
     }).join('');
   }, 30);
 });
@@ -382,41 +424,40 @@ $('res').addEventListener('click', e => {
   const b = e.target.closest('button[data-i]');
   if (!b) return;
   const i = +b.dataset.i, n = +b.dataset.n;
+  drawer(false);
   show(bs(D.page, i));
   const els = [];
   for (let j = i; j < i + n; j++) { const el = frame.querySelector('.w[data-i="' + j + '"]'); if (el) { el.classList.add('fl'); els.push(el); } }
-  if (els[0]) els[0].scrollIntoView({block: 'center', behavior: 'smooth'});
+  if (els[0]) els[0].scrollIntoView({block: 'center', inline: 'center'});
   setTimeout(() => els.forEach(el => el.classList.remove('fl')), 3000);
 });
 
-// --- listening: the phone's speech recognizer inside the app, or the platform's dictation on the web ---
-const NATIVE = !!(window.Android && typeof window.Android.startListening === 'function');
+// --- listening: the phone's recognizer inside the app, or the platform's dictation on the web ---
 let dict = null, dictKnown = false, li = 0, nOn = false;
 const langs = ['ar', 'ar-SA', ''];
 const ERR = {
-  not_granted: NATIVE ? 'لم يُسمح للتطبيق باستخدام الميكروفون. اسمح له من إعدادات الهاتف ثم أعد المحاولة.' : 'لم يُسمح باستخدام الميكروفون لهذه الصفحة. يمكنك تغيير ذلك من قائمة الأذونات.',
+  not_granted: NATIVE ? 'لم يُسمح للتطبيق باستخدام الميكروفون. اسمح له من إعدادات الهاتف.' : 'لم يُسمح باستخدام الميكروفون لهذه الصفحة.',
   network: 'لا يوجد اتصال بالإنترنت. شغّل البيانات ثم اضغط الميكروفون.',
   rate_limited: 'خدمة الاستماع مشغولة الآن، حاول بعد قليل.',
   upstream_error: 'تعذّر الاستماع، حاول مرة أخرى.',
-  hidden: 'توقف الاستماع لأن التطبيق غاب عن الشاشة. اضغط الميكروفون للمتابعة.',
-  time_limit: 'انتهت مدة الاستماع (ساعة). اضغط الميكروفون للمتابعة.',
+  hidden: 'توقف الاستماع لأن التطبيق غاب عن الشاشة.',
+  time_limit: 'انتهت مدة الاستماع. اضغط الميكروفون للمتابعة.',
   dismissed: 'أُغلق سؤال الإذن. اضغط الميكروفون مرة أخرى.',
-  unavailable: NATIVE ? 'العربية غير متاحة في خدمة التعرّف على الكلام في هاتفك.' : 'الاستماع بالعربية غير متاح لهذا الحساب أو في هذا المتصفح.',
-  no_service: 'لا توجد في هاتفك خدمة للتعرّف على الكلام. ثبّت تطبيق Google أو حدّثه ثم أعد المحاولة.'
+  unavailable: NATIVE ? 'العربية غير متاحة في خدمة التعرّف على الكلام في هاتفك.' : 'الاستماع بالعربية غير متاح هنا.',
+  no_service: 'لا توجد في هاتفك خدمة للتعرّف على الكلام. ثبّت تطبيق Google أو حدّثه.'
 };
-function setMic(on) { const m = $('mic'); m.classList.toggle('on', on); pressed(m, on); m.setAttribute('aria-label', on ? 'أوقف الاستماع' : 'ابدأ الاستماع'); }
+function setMic(on) { const m = $('mic'); m.classList.toggle('on', on); m.setAttribute('aria-pressed', String(on)); m.setAttribute('aria-label', on ? 'أوقف الاستماع' : 'ابدأ الاستماع'); }
 function failed(code) {
-  if (!NATIVE && code === 'unavailable' && li < langs.length - 1) { li++; msg('لم تتوفر العربية بهذا الإعداد. اضغط الميكروفون مرة أخرى لنجرّب إعداداً آخر.'); }
+  if (!NATIVE && code === 'unavailable' && li < langs.length - 1) { li++; msg('اضغط الميكروفون مرة أخرى لنجرّب إعداداً آخر.'); }
   else if (code && code !== 'stopped') msg(ERR[code] || ERR.upstream_error);
 }
-function ended(reason) { commit(); tokOffset = 0; lastToks = []; if (reason && reason !== 'stopped' && reason !== 'viewer_stopped') failed(reason); else msg('توقف الاستماع. اضغط الميكروفون للمتابعة.'); }
+function ended(reason) { commit(); tokOffset = 0; lastToks = []; if (reason && reason !== 'stopped' && reason !== 'viewer_stopped') failed(reason); else hideMsg(); }
 if (NATIVE) {
   window.__speech = {
     partial: t => onText(t, false),
     final: t => onText(t, true),
     state: (s, reason) => {
       nOn = s !== 'idle'; setMic(nOn);
-      if (s === 'starting') msg('يجهّز الاستماع…');
       if (s === 'listening') msg('يستمع… ابدأ التلاوة.');
       if (s === 'idle') ended(reason);
     }
@@ -425,17 +466,13 @@ if (NATIVE) {
 $('mic').onclick = () => {
   if (NATIVE) {
     if (nOn) { window.Android.stopListening(); return; }
-    let ok = true;
-    try { ok = window.Android.isAvailable(); } catch (e) {}
-    if (!ok) { msg(ERR.no_service); return; }
+    let okay = true;
+    try { okay = window.Android.isAvailable(); } catch (e) {}
+    if (!okay) { msg(ERR.no_service); return; }
     window.Android.startListening();
     return;
   }
-  if (!dict) {
-    msg(dictKnown ? 'الاستماع بالصوت لا يعمل في هذه النافذة. جرّب بالكتابة أدناه.' : 'لحظة، يجري تجهيز الاستماع…');
-    if (dictKnown) $('typeBox').open = true;
-    return;
-  }
+  if (!dict) { msg(dictKnown ? 'الاستماع بالصوت لا يعمل في هذه النافذة.' : 'لحظة، يجري تجهيز الاستماع…'); return; }
   if (dict.active()) { dict.stop().catch(() => {}); return; }
   const lang = langs[li];
   (lang ? dict.start({language: lang}) : dict.start()).catch(e => failed(e && e.code));
@@ -464,23 +501,25 @@ async function load() {
     const {done, value} = await rd.read();
     if (done) break;
     parts.push(value); got += value.length;
-    $('load').textContent = 'جارٍ تحميل المصحف… ' + num(Math.round(got / 1024)) + ' ك.ب';
+    $('load').textContent = 'جارٍ تحميل المصحف… ' + Math.round(got / 1024) + ' ك.ب';
   }
   const buf = new Uint8Array(got); let o = 0;
   for (const p of parts) { buf.set(p, o); o += p.length; }
   D = JSON.parse(new TextDecoder().decode(buf));
   N = D.w.length; st = new Uint8Array(N);
   ayEnd = new Map();
-  D.s.forEach((s, k) => { for (let n = 1; n <= s[2]; n++) { const g = s[3] + n - 1; ayEnd.set((g + 1 < D.ayah.length ? D.ayah[g + 1] : N) - 1, n); } });
+  D.s.forEach(s => { for (let n = 1; n <= s[2]; n++) { const g = s[3] + n - 1; ayEnd.set((g + 1 < D.ayah.length ? D.ayah[g + 1] : N) - 1, n); } });
   sStart = new Map(D.surah.map((x, k) => [x, k]));
-  $('sura').innerHTML = D.s.map((s, k) => '<option value="' + k + '">' + num(k + 1) + '. ' + esc(s[0]) + '</option>').join('');
+  $('sura').innerHTML = D.s.map((s, k) => '<option value="' + k + '">' + (k + 1) + '. ' + esc(s[0]) + '</option>').join('');
   try { await document.fonts.load('20px Warsh', 'بِسْمِ'); } catch (e) {}
-  applyNums();
   show(store.get('page', 0));
   const warm = i => { const e = Math.min(N, i + 3000); for (; i < e; i++) vars(i); if (i < N) setTimeout(() => warm(i), 0); };
   setTimeout(() => warm(0), 300);
 }
-load().catch(() => { $('load').textContent = 'تعذّر تحميل المصحف. أعد فتح الصفحة.'; });
+setDark(store.get('dark', false));
+setNums(store.get('nums', true));
+$('fval').textContent = Math.round(scale * 100) + '%';
+load().catch(() => { $('load').textContent = 'تعذّر تحميل المصحف. أعد فتح التطبيق.'; });
 }
 </script>
 </body>

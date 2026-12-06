@@ -28,8 +28,9 @@
 
 الخط
 ----
-خط ورش في assets/warsh.ttf معدَّل بنقط مشرقية: القاف بنقطتين والفاء بنقطة فوقها.
-التعديل يجريه tools/mashriqi_dots.py على الخط الأصلي UthmanicWarsh-v-3.0.ttf.
+خط ورش في assets/warsh.ttf معدَّل بنقط مشرقية: القاف بنقطتين، والفاء بنقطة فوقها، والنون في آخر الكلمة بنقطة.
+التعديل يجريه tools/mashriqi_dots.py ثم tools/nun_dots.py على الخط الأصلي UthmanicWarsh-v-3.0.ttf.
+بيانات الصفحات (assets/warsh-data.json) يصنعها tools/prep.py من data/mushaf/warsh.json في quran-ws/quran-text.
 
 المصدر
 ------
