@@ -26,6 +26,11 @@
 - صفحة المصحف وبياناته وخطه: app/src/main/assets
 - كود التطبيق: app/src/main/java/com/warsh/murajaa/MainActivity.java
 
+الخط
+----
+خط ورش في assets/warsh.ttf معدَّل بنقط مشرقية: القاف بنقطتين والفاء بنقطة فوقها.
+التعديل يجريه tools/mashriqi_dots.py على الخط الأصلي UthmanicWarsh-v-3.0.ttf.
+
 المصدر
 ------
 النص وخط ورش: مجمع الملك فهد لطباعة المصحف الشريف (الإصدار 3.0)،
