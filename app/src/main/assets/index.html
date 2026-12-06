@@ -66,6 +66,7 @@ button,select,input{font:inherit;color:inherit}
 <style>
 .heard{max-width:784px;margin:10px auto 0;padding:0 max(3vw,12px);color:var(--on);font-size:14px;min-height:1.6em}
 .heard b{font-weight:600;color:#f6d98b}
+#note{margin-top:2px;min-height:0;color:#f6d98b;font-size:13px}
 .pane{max-width:760px;margin:0 auto 12px;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px}
 .pane[hidden]{display:none}
 .srow{display:flex;gap:8px}
@@ -79,7 +80,8 @@ button,select,input{font:inherit;color:inherit}
 details.pane summary{cursor:pointer;min-height:32px}
 .help{font-size:13px;color:var(--muted);margin:8px 0 0}
 </style>
-<p class="heard" id="heard" aria-live="polite">اضغط الميكروفون وابدأ التلاوة من أول الصفحة.</p>
+<p class="heard" id="heard" aria-live="polite">اضغط الميكروفون وابدأ التلاوة من أي موضع، وسيجد التطبيق مكانك.</p>
+<p class="heard" id="note"></p>
 
 <style>
 .bar{position:sticky;bottom:0;margin-top:12px;background:var(--band);padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);z-index:5;color:var(--on)}
@@ -179,28 +181,66 @@ function joinOk(t, i) {
   for (const a of vars(i)) for (const b of vars(i + 1)) if (lev(t, a + b) <= tol(t)) return true;
   return false;
 }
-const tokens = text => text.split(/\s+/).map(base).filter(Boolean);
+const ISTI = ['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم'], BASM = ['بسم', 'الله', 'الرحمن', 'الرحيم'];
+const seqAt = (a, k, q) => k + q.length <= a.length && q.every((w, j) => a[k + j] === w);
+function tokens(text) {
+  const t = text.split(/\s+/).map(base).filter(Boolean);
+  for (let k = t.length - ISTI.length; k >= 0; k--) if (seqAt(t, k, ISTI)) t.splice(k, ISTI.length);
+  return t;
+}
+// Where in the mushaf is the reciter? 3 of 4 consecutive words must agree; the current page wins, then the nearest place.
+function locate(toks, from) {
+  let k = from;
+  while (seqAt(toks, k, BASM)) k += BASM.length;
+  const K = Math.min(4, toks.length - k);
+  if (K < 3) return null;
+  const q = toks.slice(k, k + K), a = D.page[P], b = pageEnd(P);
+  let best = -1, bd = Infinity;
+  for (let i = 0; i + K <= N; i++) {
+    if (!ok(q[0], i) && !ok(q[1], i + 1)) continue;
+    let sc = 0;
+    for (let j = 0; j < K; j++) if (ok(q[j], i + j)) sc++;
+    if (sc < (K === 4 ? 3 : 3)) continue;
+    const d = (i >= a && i < b ? 0 : 1e6) + Math.abs(i - ptr);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best < 0 ? null : { pos: best, tok: k };
+}
+function jump(pos) {
+  for (const i of touched) st[i] = 0;
+  touched = [];
+  const pg = bs(D.page, pos);
+  if (pg !== P) show(pg);
+  ptr = p0 = pos;
+  const r = where(pos);
+  $('note').textContent = 'وجدتُ موضع تلاوتك: سورة ' + D.s[r.s][0] + (r.ay ? '، الآية ' + num(r.ay) : '');
+}
 
 // --- following the recitation ---
 function setS(i, v) { if (st[i] !== v) { if (st[i] === 0) touched.push(i); st[i] = v; } }
-function run(toks, fin) {
+function run(toks, fin, again) {
   for (const i of touched) st[i] = 0;
   touched = []; ptr = p0;
-  let i = tokOffset;
+  let i = tokOffset, hits = 0;
   while (i < toks.length && ptr < N) {
     const t = toks[i], nx = toks[i + 1];
     if (!fin && i === toks.length - 1) { if (strong(t, ptr)) setS(ptr++, 1); break; }
-    if (ok(t, ptr)) { setS(ptr++, 1); i++; continue; }
-    if (nx !== undefined && ok(t + nx, ptr)) { setS(ptr++, 1); i += 2; continue; }
-    if (joinOk(t, ptr)) { setS(ptr++, 1); setS(ptr++, 1); i++; continue; }
+    if (ok(t, ptr)) { setS(ptr++, 1); i++; hits++; continue; }
+    if (nx !== undefined && ok(t + nx, ptr)) { setS(ptr++, 1); i += 2; hits++; continue; }
+    if (joinOk(t, ptr)) { setS(ptr++, 1); setS(ptr++, 1); i++; hits++; continue; }
     let k = 0;
     for (let s = 1; s <= 3; s++) {
       const j = ptr + s;
       if (j >= N) break;
       if (strong(t, j) && (s === 1 || (nx !== undefined && ok(nx, j + 1)))) { k = s; break; }
     }
-    if (k) { for (let s = 0; s < k; s++) setS(ptr++, 2); setS(ptr++, 1); }
+    if (k) { for (let s = 0; s < k; s++) setS(ptr++, 2); setS(ptr++, 1); hits++; }
     i++;
+  }
+  const use = fin ? toks : toks.slice(0, -1), n = use.length - tokOffset;
+  if (!again && n >= (fin ? 3 : 4) && hits * 3 < n) {
+    const L = locate(use, tokOffset);
+    if (L && L.pos !== p0) { jump(L.pos); tokOffset = L.tok; return run(toks, fin, true); }
   }
   if (fin) { p0 = ptr; touched = []; tokOffset = 0; lastToks = []; }
   paint(); maybeTurn();
@@ -438,6 +478,8 @@ async function load() {
   try { await document.fonts.load('20px Warsh', 'بِسْمِ'); } catch (e) {}
   applyNums();
   show(store.get('page', 0));
+  const warm = i => { const e = Math.min(N, i + 3000); for (; i < e; i++) vars(i); if (i < N) setTimeout(() => warm(i), 0); };
+  setTimeout(() => warm(0), 300);
 }
 load().catch(() => { $('load').textContent = 'تعذّر تحميل المصحف. أعد فتح الصفحة.'; });
 }
